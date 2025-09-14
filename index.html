@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Weather — Demo</title>
+  <style>
+    /* Google-ish modern minimal design, responsive */
+    :root {
+      --bg1: #4facfe;
+      --bg2: #00f2fe;
+      --card: #ffffff;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --glass: rgba(255, 255, 255, 0.18);
+      --radius: 16px;
+      --gap: 16px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+        Roboto, "Helvetica Neue", Arial;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      color: #0f172a;
+    }
+
+    .site {
+      width: 100%;
+      max-width: 980px;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: clamp(16px, 4vw, 36px);
+      align-items: start;
+    }
+
+    /* Left: main weather card */
+    .main-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.75));
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: 0 8px 30px rgba(12, 18, 36, 0.18);
+      backdrop-filter: blur(6px);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .logo {
+      height: 46px;
+      width: 46px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(180deg, #fff, #f2f7ff);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.12);
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 22px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 20px
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    /* Search */
+    .search {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin: 18px 0;
+    }
+
+    .search input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      font-size: 15px;
+      outline: none;
+      background: transparent;
+    }
+
+    .btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Current weather display */
+    .current {
+      display: flex;
+      gap: 22px;
+      align-items: center;
+    }
+
+    .weather-icon {
+      width: 120px;
+      height: 120px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-size: 56px;
+      background: linear-gradient(180deg, var(--glass), rgba(255, 255, 255, 0.6));
+      box-shadow: inset 0 -6px 20px rgba(0, 0, 0, 0.03);
+    }
+
+    .details {
+      flex: 1;
+    }
+
+    .city {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 6px 0;
+    }
+
+    .temp {
+      font-size: 44px;
+      font-weight: 800;
+      margin: 0;
+      line-height: 1;
+    }
+
+    .desc {
+      color: var(--muted);
+      margin-top: 8px;
+      font-weight: 600;
+      text-transform: capitalize
+    }
+
+    /* small stats */
+    .stats {
+      display: flex;
+      gap: 14px;
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .stat {
+      background: rgba(15, 23, 42, 0.03);
+      padding: 10px 12px;
+      border-radius: 10px;
+      min-width: 92px;
+      text-align: center;
+    }
+
+    .stat b {
+      display: block;
+      color: #0f172a;
+      font-size: 15px;
+      margin-bottom: 4px
+    }
+
+    /* Forecast cards */
+    .forecast {
+      margin-top: 20px;
+      display: flex;
+      gap: 12px;
+      overflow: auto;
+      padding-bottom: 6px;
+    }
+
+    .fcard {
+      min-width: 110px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.82));
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(12, 18, 36, 0.06);
+    }
+
+    .fcard .day {
+      font-weight: 700;
+      margin-bottom: 8px
+    }
+
+    .fcard .ftemp {
+      font-size: 18px;
+      font-weight: 800
+    }
+
+    /* Right column: extra info */
+    .right {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.9));
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 8px 30px rgba(12, 18, 36, 0.08);
+    }
+
+    .card h3 {
+      margin: 0 0 8px 0
+    }
+
+    .suggest {
+      color: var(--muted);
+      font-size: 14px
+    }
+
+    /* responsive */
+    @media (max-width:900px) {
+      .site {
+        grid-template-columns: 1fr;
+        max-width: 760px
+      }
+
+      .weather-icon {
+        width: 96px;
+        height: 96px;
+        font-size: 46px
+      }
+
+      .temp {
+        font-size: 36px
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="site">
+    <!-- MAIN -->
+    <section class="main-card" aria-label="Main weather card">
+      <div class="header">
+        <div class="logo">W</div>
+        <div>
+          <h1>Weather App</h1>
+          <p>Beautiful, minimal weather UI (static demo)</p>
+        </div>
+      </div>
+
+      <!-- search (static: no JS) -->
+      <div class="search" role="search" aria-label="Search city">
+        <input type="text" placeholder="Enter city name (e.g. London)" aria-label="City">
+        <button class="btn" type="button">Get Weather</button>
+      </div>
+
+      <!-- CURRENT WEATHER (static values) -->
+      <div class="current">
+        <div class="weather-icon" aria-hidden="true">
+          <!-- replace emoji with img/icon when dynamic -->
+          ☀️
+        </div>
+
+        <div class="details">
+          <p class="city">London, UK</p>
+          <p class="temp">24°C</p>
+          <p class="desc">clear sky</p>
+
+          <div class="stats" aria-hidden="true">
+            <div class="stat"><b>Humidity</b> 48%</div>
+            <div class="stat"><b>Wind</b> 3 m/s</div>
+            <div class="stat"><b>Pressure</b> 1016 hPa</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HORIZONTAL 5-day forecast (static) -->
+      <div class="forecast" aria-label="5 day forecast">
+        <div class="fcard">
+          <div class="day">Tue</div>
+          <div class="ficon">🌤</div>
+          <div class="ftemp">26°C</div>
+          <div class="fdesc">Clouds</div>
+        </div>
+        <div class="fcard">
+          <div class="day">Wed</div>
+          <div class="ficon">🌧</div>
+          <div class="ftemp">21°C</div>
+          <div class="fdesc">Rain</div>
+        </div>
+        <div class="fcard">
+          <div class="day">Thu</div>
+          <div class="ficon">☀️</div>
+          <div class="ftemp">28°C</div>
+          <div class="fdesc">Sunny</div>
+        </div>
+        <div class="fcard">
+          <div class="day">Fri</div>
+          <div class="ficon">⛅</div>
+          <div class="ftemp">24°C</div>
+          <div class="fdesc">Partly</div>
+        </div>
+        <div class="fcard">
+          <div class="day">Sat</div>
+          <div class="ficon">🌩</div>
+          <div class="ftemp">19°C</div>
+          <div class="fdesc">Storm</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside class="right">
+      <div class="card">
+        <h3>Today’s tips</h3>
+        <p class="suggest">It’s sunny — sunglasses recommended. UV index moderate.</p>
+      </div>
+
+      <div class="card">
+        <h3>Sunrise / Sunset</h3>
+        <p class="suggest">Sunrise 05:12 • Sunset 20:31</p>
+      </div>
+
+      <div class="card">
+        <h3>Other cities</h3>
+        <p class="suggest">New York • Mumbai • Tokyo • Paris</p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- NOTES:
+      • This is pure HTML + CSS (static).
+      • To make it functional, add JavaScript that fetches data from
+        OpenWeatherMap (or any weather API) and replace the static text/
+        emoji/icon with dynamic values.
+      • If you want, I can now:
+         a) add JS to fetch current weather by city input,
+         b) auto-detect location, or
+         c) add a 5-day forecast using API.
+  -->
+</body>
+
+</html>
